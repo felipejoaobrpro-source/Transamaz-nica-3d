@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1b1409"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Transamazônica 4x4 3D</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1409;color:#fff;font:600 13px system-ui,sans-serif;touch-action:none}
+#c,#hud{position:fixed;inset:0;width:100%;height:100%}#hud{pointer-events:none}
+#tg{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:58%}
+button{background:#000a;color:#fff;border:2px solid #fff5;border-radius:10px;padding:7px 9px;font:inherit}
+button.on{background:#e8a317;color:#000;border-color:#fff}
+#sh{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:150px;height:150px;touch-action:none}
+.p{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));width:70px;height:100px;border-radius:14px;background:#000a;border:2px solid #fff5;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;touch-action:none;font-size:12px;text-align:center}
+.p.d{background:#e8a317bb;color:#000}
+#pg{right:max(14px,env(safe-area-inset-right));height:150px}#pb{right:calc(max(14px,env(safe-area-inset-right)) + 80px)}#pc{right:calc(max(14px,env(safe-area-inset-right)) + 160px)}
+#sl{left:calc(max(10px,env(safe-area-inset-left)) + 164px);height:80px;font-size:26px;align-items:center;padding:0}#sr{left:calc(max(10px,env(safe-area-inset-left)) + 242px);height:80px;font-size:26px;align-items:center;padding:0}
+#rot{display:none;position:fixed;inset:0;background:#000;align-items:center;justify-content:center;font-size:20px;z-index:9;text-align:center}
+@media(orientation:portrait){#rot{display:flex}}
+</style></head><body>
+<canvas id="c"></canvas><canvas id="hud"></canvas>
+<div id="tg"><button id="b4">2H</button><button id="bc">Dif. centro</button><button id="bf">Dif. diant.</button><button id="br">Dif. tras.</button><button id="ba">Emb. auto</button><button id="be">Ligar</button><button id="bv">Câmera</button><button id="bx">Reiniciar</button></div>
+<canvas id="sh" width="300" height="300"></canvas>
+<div class="p" id="sl">◀</div><div class="p" id="sr">▶</div>
+<div class="p" id="pc">Embreagem</div><div class="p" id="pb">Freio</div><div class="p" id="pg">Acelerador</div>
+<div id="rot">Gire o celular para a horizontal</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="physics.js"></script><script src="game.js"></script>
+</body></html>

@@ -1,0 +1,15 @@
+# Transamazônica 4x4 3D
+
+Off-road 3D na BR-230 (Marabá → Lábrea) feito com three.js + física própria: motor com curva de torque, embreagem, câmbio manual 5 marchas + ré (alavanca em H), transfer 2H/4H/4L, travas de diferencial (centro, dianteiro, traseiro), suspensão e tração independentes nas 4 rodas, direção, atoleiros por faixa (esquerda/direita) com afundamento das rodas e subidas íngremes.
+
+## Controles
+- **Alavanca**: arraste na caixa do câmbio. Sem "Emb. auto", pise na embreagem antes de engatar.
+- **Direção**: botões ◀ ▶ (ou A/D, setas).
+- Teclado: W/↑ acelera · S/↓ freia · Shift/Espaço embreagem · 1-5, R, N marchas · T transfer · C/F/V travas centro/diant./tras. · Q embreagem auto · E ligar · K câmera · X voltar ao checkpoint.
+- 4L só engata com câmbio em neutro. Atoleiro de um lado só? Desvie para a outra faixa ou trave os diferenciais.
+- Roda azul no HUD = no ar; verde = aderindo; laranja/vermelho = patinando.
+
+## Publicar no GitHub Pages
+1. Crie um repositório e envie todos os arquivos desta pasta na raiz.
+2. Settings → Pages → Deploy from a branch → `main` / `(root)`.
+3. Abra `https://SEU-USUARIO.github.io/NOME-DO-REPO/` no celular (1ª vez com internet, para baixar o three.js) e use "Adicionar à tela inicial". Depois funciona offline.
