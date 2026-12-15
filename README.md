@@ -1,6 +1,6 @@
 # Transamazônica 4x4 3D
 
-Off-road 3D na BR-230 (Marabá → Lábrea) feito com three.js + física própria: motor com curva de torque, embreagem, câmbio manual 5 marchas + ré (alavanca em H), transfer 2H/4H/4L, travas de diferencial (centro, dianteiro, traseiro), suspensão e tração independentes nas 4 rodas, direção, atoleiros por faixa (esquerda/direita) com afundamento das rodas e subidas íngremes.
+Off-road 3D na BR-230 com dois carros (Troller T4 e L200 Triton) (Marabá → Lábrea) feito com three.js + física própria: motor com curva de torque, embreagem, câmbio manual 5 marchas + ré (alavanca em H), transfer 2H/4H/4L, travas de diferencial (centro, dianteiro, traseiro), suspensão e tração independentes nas 4 rodas, direção, atoleiros por faixa (esquerda/direita) com afundamento das rodas e subidas íngremes.
 
 ## Controles
 - **Alavanca**: arraste na caixa do câmbio. Sem "Emb. auto", pise na embreagem antes de engatar.
@@ -13,3 +13,7 @@ Off-road 3D na BR-230 (Marabá → Lábrea) feito com three.js + física própri
 1. Crie um repositório e envie todos os arquivos desta pasta na raiz.
 2. Settings → Pages → Deploy from a branch → `main` / `(root)`.
 3. Abra `https://SEU-USUARIO.github.io/NOME-DO-REPO/` no celular (1ª vez com internet, para baixar o three.js) e use "Adicionar à tela inicial". Depois funciona offline.
+
+## Carros (botão "Carro" ou tecla B)
+- **Troller T4**: curta e leve, 3 travas (centro, diant., tras.), tração 50/50 em 4H.
+- **L200 Triton**: mais longa e pesada, mais torque em baixa, sem trava dianteira (tem trava central e traseira), tração 40/60 em 4H, pneus um pouco menos agressivos.

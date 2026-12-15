@@ -25,7 +25,7 @@ const cRoad=new THREE.Color(.55,.29,.16),cJung=new THREE.Color(.13,.26,.1),cMud=
 let gx=1e9,gz=1e9;
 function updTerrain(){let k=0;for(let j=0;j<=NX;j++)for(let i=0;i<=NX;i++){const x=gx+(i-NX/2)*CELL,z=gz+(j-NX/2)*CELL,y=hgt(x,z),xc=cl(x,0,N),ad=Math.abs(z-roadZ(xc)),m=mudAt(x,z),v=.9+.2*hs(x*7.1+z*3.3);
   pos[k*3]=x;pos[k*3+1]=y-(m>.05?m*.1:0);pos[k*3+2]=z;
-  tmp.copy(cRoad).lerp(cJung,sm((ad-3.5)/2.5)).lerp(cMud,Math.min(.92,m*1.1)).multiplyScalar(v);col[k*3]=tmp.r;col[k*3+1]=tmp.g;col[k*3+2]=tmp.b;k++}
+  tmp.copy(cRoad).lerp(cJung,sm((ad-RW+.5)/2.5)).lerp(cMud,Math.min(.92,m*1.1)).multiplyScalar(v);col[k*3]=tmp.r;col[k*3+1]=tmp.g;col[k*3+2]=tmp.b;k++}
  tg.attributes.position.needsUpdate=tg.attributes.color.needsUpdate=true;tg.computeVertexNormals();updTrees()}
 // árvores
 const NT=520,trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.35,.55,7,5).translate(0,3.5,0),new THREE.MeshLambertMaterial({color:0x4a3320}),NT),
@@ -34,23 +34,34 @@ trunk.frustumCulled=crown.frustumCulled=false;scene.add(trunk,crown);
 const dm=new THREE.Object3D();
 function updTrees(){let n=0;const S8=8,cx=Math.round(gx/S8),cz=Math.round(gz/S8);
  for(let j=-11;j<=11&&n<NT;j++)for(let i=-11;i<=11&&n<NT;i++){const ix=cx+i,iz=cz+j,x=ix*S8+(hs(ix*1.7+iz*9.1)-.5)*6,z=iz*S8+(hs(ix*5.3+iz*2.9)-.5)*6;
-  if(Math.abs(z-roadZ(cl(x,0,N)))<8||x<-20||x>N+50||hs(ix*3.1+iz*7.7)<.2)continue;
+  if(Math.abs(z-roadZ(cl(x,0,N)))<RW+5||x<-20||x>N+50||hs(ix*3.1+iz*7.7)<.2)continue;
   const s=.7+hs(ix+iz*13.3)*1.1;dm.position.set(x,hgt(x,z)-.3,z);dm.rotation.y=hs(ix*2.2+iz)*6;dm.scale.set(s,s*(.9+hs(ix)*.5),s);dm.updateMatrix();trunk.setMatrixAt(n,dm.matrix);crown.setMatrixAt(n,dm.matrix);n++}
  trunk.count=crown.count=n;trunk.instanceMatrix.needsUpdate=crown.instanceMatrix.needsUpdate=true}
 // placas das cidades
-for(let k=0;k<=Z;k++){const x=k*ZL+4,z=roadZ(x)+6.5,cv=document.createElement('canvas');cv.width=256;cv.height=128;const g=cv.getContext('2d');
+for(let k=0;k<=Z;k++){const x=k*ZL+4,z=roadZ(x)+RW+3,cv=document.createElement('canvas');cv.width=256;cv.height=128;const g=cv.getContext('2d');
  g.fillStyle='#f4c430';g.fillRect(0,0,256,128);g.strokeStyle='#000';g.lineWidth=6;g.strokeRect(3,3,250,122);g.fillStyle='#000';g.textAlign='center';g.font='700 30px sans-serif';g.fillText(T[k],128,60,230);g.font='600 22px sans-serif';g.fillText('BR-230 · km '+(k*ZL/100*10|0),128,100);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));m.position.set(x,hgt(x,z)+3.6,z);m.rotation.y=-Math.PI/2;scene.add(m);
  for(const dz of[-1.6,1.6]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,3.6),new THREE.MeshLambertMaterial({color:0x333333}));p.position.set(x,hgt(x,z+dz)+1.8,z+dz);scene.add(p)}}
-// carro
+// carro (construído conforme o veículo escolhido)
 const car3=new THREE.Group();car3.matrixAutoUpdate=false;scene.add(car3);
-const box=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);car3.add(m);return m};
-box(4.3,.8,1.85,0xd9631e,0,0,0);box(2.1,.75,1.7,0xd9631e,-.55,.78,0);box(2.12,.38,1.72,0x1d3140,-.55,.86,0);box(.15,.5,1.7,0x222222,2.2,-.15,0);
-box(.06,.18,.3,0xffe28a,2.17,.15,.6);box(.06,.18,.3,0xffe28a,2.17,.15,-.6);box(1.7,.06,1.5,0x222222,-.55,1.2,0);box(.5,.5,.08,0x111111,-1.4,.3,0);
-const spare=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.3,14).rotateZ(Math.PI/2),new THREE.MeshLambertMaterial({color:0x151515}));spare.position.set(-2.4,.15,0);car3.add(spare);
-const wGeo=new THREE.CylinderGeometry(R,R,.34,12).rotateX(Math.PI/2),rimGeo=new THREE.CylinderGeometry(.24,.24,.36,10).rotateX(Math.PI/2),barGeo=new THREE.BoxGeometry(.46,.07,.4);
-const wm=new THREE.MeshLambertMaterial({color:0x161616,flatShading:true}),rm=new THREE.MeshLambertMaterial({color:0xaaaaaa});
-const wh=WL.map((w,i)=>{const sg=new THREE.Group(),m=new THREE.Group();m.add(new THREE.Mesh(wGeo,wm),new THREE.Mesh(rimGeo,rm),new THREE.Mesh(barGeo,rm));sg.add(m);car3.add(sg);return{sg,m}});
+let wh=[];let sv0=0;try{sv0=+localStorage.tz_car||0}catch(e){}
+const LM=c=>new THREE.MeshLambertMaterial({color:c});
+function buildCar(i){
+ while(car3.children.length)car3.remove(car3.children[0]);
+ const box=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),LM(c));m.position.set(x,y,z);car3.add(m)};
+ if(i==0){box(4.3,.8,1.85,0xd9631e,0,0,0);box(2.1,.75,1.7,0xd9631e,-.55,.78,0);box(2.12,.38,1.72,0x1d3140,-.55,.86,0);box(.15,.5,1.7,0x222222,2.2,-.15,0);
+  box(.06,.18,.3,0xffe28a,2.17,.15,.6);box(.06,.18,.3,0xffe28a,2.17,.15,-.6);box(1.7,.06,1.5,0x222222,-.55,1.2,0);box(.5,.5,.08,0x111111,-1.4,.3,0);
+  const sp=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.3,14).rotateZ(Math.PI/2),LM(0x151515));sp.position.set(-2.4,.15,0);car3.add(sp)}
+ else{box(5.3,.8,1.85,0xe8eaec,0,0,0);                       // chassi + capô
+  box(2.0,.78,1.78,0xe8eaec,.35,.79,0);box(2.02,.4,1.8,0x1d3140,.35,.88,0); // cabine dupla
+  box(2.3,.5,.08,0xe8eaec,-1.45,.62,.9);box(2.3,.5,.08,0xe8eaec,-1.45,.62,-.9);box(.08,.5,1.8,0xe8eaec,-2.62,.62,0); // caçamba
+  box(2.2,.05,1.7,0x222222,-1.45,.42,0);box(.1,.55,1.6,0x222222,-.55,.8,0);   // forro e santantônio
+  box(.14,.5,1.7,0x2a2a2a,2.7,-.15,0);box(.06,.2,.32,0xffe28a,2.67,.12,.62);box(.06,.2,.32,0xffe28a,2.67,.12,-.62)}
+ const v=VEH[i],rg=new THREE.CylinderGeometry(R,R,.34,12).rotateX(Math.PI/2),ri=new THREE.CylinderGeometry(R*.6,R*.6,.36,10).rotateX(Math.PI/2),bg=new THREE.BoxGeometry(R*1.15,.07,.4),
+  wm=new THREE.MeshLambertMaterial({color:0x161616,flatShading:true}),rm=LM(i?0xdddddd:0xaaaaaa);
+ wh=WL.map(()=>{const sg=new THREE.Group(),m=new THREE.Group();m.add(new THREE.Mesh(rg,wm),new THREE.Mesh(ri,rm),new THREE.Mesh(bg,rm));sg.add(m);car3.add(sg);return{sg,m}})}
+setVeh(sv0);buildCar(S.veh);
+function pickCar(i){setVeh(i);buildCar(i);respawn();ui();try{localStorage.tz_car=i}catch(e){}msg(VEH[i].n)}
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.3).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));scene.add(shadow);
 // partículas de lama/poeira
 const NP=300,pp=new Float32Array(NP*3).fill(-999),pc=new Float32Array(NP*3),pv=new Float32Array(NP*3),pl=new Float32Array(NP);let pi=0;
@@ -91,15 +102,15 @@ function pedal(id,k,mod){const el=$(id);const set=e=>{pad[k]=mod?1-.85*cl((e.cli
  el.onpointerup=el.onpointercancel=()=>{pad[k]=0;el.classList.remove('d')}}
 pedal('pg','g',1);pedal('pb','b');pedal('pc','c');pedal('sl','l');pedal('sr','r');
 function cycleTC(){const n=(S.tc+1)%3;if((n==2||S.tc==2)&&S.gear!=0){msg('Coloque em neutro (N) para mexer na reduzida');return}S.tc=n;if(!n)S.lk[0]=0;ui()}
-function lock(i){if(i==0&&!S.tc){msg('Trava do centro só em 4H/4L');return}S.lk[i]^=1;ui()}
+function lock(i){if(i==1&&!VEH[S.veh].lf){msg(VEH[S.veh].n+' não tem trava dianteira');return}if(i==0&&!S.tc){msg('Trava do centro só em 4H/4L');return}S.lk[i]^=1;ui()}
 function start(){en.on=1;en.lock=0;en.w=Math.max(en.w,100);aud()}
 function ui(){$('b4').textContent=['2H','4H','4L'][S.tc];$('b4').classList.toggle('on',S.tc>0);
- $('bc').classList.toggle('on',!!S.lk[0]);$('bf').classList.toggle('on',!!S.lk[1]);$('br').classList.toggle('on',!!S.lk[2]);$('ba').classList.toggle('on',!!S.auto);$('be').classList.toggle('on',!en.on)}
+ $('bc').classList.toggle('on',!!S.lk[0]);$('bf').classList.toggle('on',!!S.lk[1]);$('bf').style.opacity=VEH[S.veh].lf?1:.4;$('bm').textContent=VEH[S.veh].n;$('br').classList.toggle('on',!!S.lk[2]);$('ba').classList.toggle('on',!!S.auto);$('be').classList.toggle('on',!en.on)}
 $('b4').onclick=cycleTC;$('bc').onclick=()=>lock(0);$('bf').onclick=()=>lock(1);$('br').onclick=()=>lock(2);
-$('ba').onclick=()=>{S.auto^=1;ui()};$('be').onclick=start;$('bv').onclick=()=>{camMode^=1};$('bx').onclick=()=>{respawn();ui()};
+$('ba').onclick=()=>{S.auto^=1;ui()};$('be').onclick=start;$('bv').onclick=()=>{camMode^=1};$('bm').onclick=()=>pickCar((S.veh+1)%VEH.length);$('bx').onclick=()=>{respawn();ui()};
 addEventListener('keydown',e=>{if(e.repeat)return;KEY[e.code]=1;aud();const c=e.code;
  if(/^Digit[1-5]$/.test(c))kbGear(+c[5]);else if(c=='KeyR')kbGear(-1);else if(c=='KeyN'||c=='Digit0')kbGear(0);
- else if(c=='KeyT')cycleTC();else if(c=='KeyC')lock(0);else if(c=='KeyF')lock(1);else if(c=='KeyV')lock(2);else if(c=='KeyK')camMode^=1;
+ else if(c=='KeyT')cycleTC();else if(c=='KeyC')lock(0);else if(c=='KeyF')lock(1);else if(c=='KeyV')lock(2);else if(c=='KeyK')camMode^=1;else if(c=='KeyB')pickCar((S.veh+1)%VEH.length);
  else if(c=='KeyQ'){S.auto^=1;ui()}else if(c=='KeyE')start();else if(c=='KeyX'){respawn();ui()}
  if(c.startsWith('Arrow')||c=='Space')e.preventDefault()});
 addEventListener('keyup',e=>KEY[e.code]=0);document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -112,7 +123,7 @@ function hud(){const c=car,sp=D(c.v,c.F)*3.6,rpm=en.w*9.549;hx.clearRect(0,0,W_,
  hx.fillStyle='#444';rr(20,56,112,8,4);hx.fillStyle=rpm>4000?'#d33':'#e8a317';rr(20,56,112*cl(rpm/4500,0,1),8,4);
  hx.fillStyle='#fff';hx.font='600 12px system-ui';hx.fillText(rpm.toFixed(0)+' rpm'+(en.on?'':' (desligado)'),20,82);
  hx.fillText('Marcha '+(S.gear==0?'N':S.gear<0?'R':S.gear)+' · '+['2H','4H','4L'][S.tc],20,102);
- hx.fillText('Pitch '+(Math.asin(c.F[1])*57.3).toFixed(0)+'° · Roll '+(Math.asin(c.Rt[1])*57.3).toFixed(0)+'°',20,122);
+ hx.fillText(VEH[S.veh].n,110,46);hx.fillText('Pitch '+(Math.asin(c.F[1])*57.3).toFixed(0)+'° · Roll '+(Math.asin(c.Rt[1])*57.3).toFixed(0)+'°',20,122);
  const wp=[[150,106],[182,106],[150,34],[182,34]];
  hx.lineWidth=2;hx.strokeStyle='#bbb';hx.beginPath();hx.moveTo(166,34);hx.lineTo(166,106);hx.stroke();
  hx.lineWidth=S.lk[0]&&S.tc?7:2;hx.strokeStyle=S.lk[0]&&S.tc?'#e8a317':'#666';hx.beginPath();hx.moveTo(166,40);hx.lineTo(166,100);hx.stroke();
@@ -129,7 +140,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.033,(t-last)/1
  const tg_=(KEY.ArrowUp||KEY.KeyW)?1:pad.g,tb=(KEY.ArrowDown||KEY.KeyS||pad.b)?1:0,tcl=(KEY.ShiftLeft||KEY.ShiftRight||KEY.Space||KEY.KeyZ||pad.c)?1:0;
  const st=((KEY.ArrowRight||KEY.KeyD||pad.r)?1:0)-((KEY.ArrowLeft||KEY.KeyA||pad.l)?1:0),spd=Math.abs(D(c.v,c.F));
  S.gas+=(tg_-S.gas)*Math.min(1,dt*(tg_>S.gas?6:10));S.brk+=(tb-S.brk)*Math.min(1,dt*12);S.clp+=(tcl-S.clp)*Math.min(1,dt*(tcl?14:4));
- c.steer+=(st*.55/(1+spd/7)-c.steer)*Math.min(1,dt*6);
+ c.steer+=(st*VEH[S.veh].STEER/(1+spd/7)-c.steer)*Math.min(1,dt*6);
  acc+=dt;while(acc>=1/240){step(1/240);acc-=1/240}
  while(S.q.length){const q=S.q.shift();if(q=='knob0')setKnob(0);else{msg(q);ui()}}
  const nc=Math.min(Z,Math.floor(c.p[0]/ZL));if(nc>S.cp){S.cp=nc;try{localStorage.tz_cp=Math.min(Z-1,nc)}catch(e){}msg(nc>=Z?'Lábrea! Você completou a Transamazônica!':'Chegou em '+T[nc]+' — checkpoint salvo');if(nc>=Z)S.cp=Z-1}
