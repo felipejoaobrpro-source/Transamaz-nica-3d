@@ -38,9 +38,9 @@ const S={gear:0,tc:0,lk:[0,0,0],auto:1,gas:0,brk:0,clp:0,shT:0,cp:0,q:[],rpm:0};
 const TX=[0,800,1200,1800,3000,3800,4300,4500];
 function tq(r){r=Math.max(0,r);if(r>=4500)return 0;let i=1;while(TX[i]<r)i++;return TY[i-1]+(TY[i]-TY[i-1])*(r-TX[i-1])/(TX[i]-TX[i-1])}
 const VEH=[
-{n:'Troller T4',M:1900,Ix:1300,Iy:3600,Iz:3400,R:.4,Lr:.55,FD:3.9,GR:{1:4.2,2:2.4,3:1.5,4:1,5:.79,'-1':-4.1},LOW:2.6,TY:[120,180,300,420,420,330,150,0],X:[-1.25,1.3],Y:.85,FS:.5,GRIP:1,STEER:.55,lf:1,
+{n:'Troller T4',cyl:2.5,M:1900,Ix:1300,Iy:3600,Iz:3400,R:.4,Lr:.55,FD:3.9,GR:{1:4.2,2:2.4,3:1.5,4:1,5:.79,'-1':-4.1},LOW:2.6,TY:[120,180,300,420,420,330,150,0],X:[-1.25,1.3],Y:.85,FS:.5,GRIP:1,STEER:.55,lf:1,
  BP:[[2.15,-.25,.9],[2.15,-.25,-.9],[-2.15,-.25,.9],[-2.15,-.25,-.9],[.7,1.15,.8],[.7,1.15,-.8],[-1.2,1.15,.8],[-1.2,1.15,-.8],[0,-.62,0]]},
-{n:'L200 Triton',M:2050,Ix:1450,Iy:5200,Iz:5000,R:.38,Lr:.6,FD:3.9,GR:{1:4.7,2:2.6,3:1.55,4:1,5:.78,'-1':-4.2},LOW:2.5,TY:[130,200,340,430,430,330,150,0],X:[-1.45,1.55],Y:.9,FS:.4,GRIP:.94,STEER:.5,lf:0,
+{n:'L200 Triton',cyl:2,M:2050,Ix:1450,Iy:5200,Iz:5000,R:.38,Lr:.6,FD:3.9,GR:{1:4.7,2:2.6,3:1.55,4:1,5:.78,'-1':-4.2},LOW:2.5,TY:[130,200,340,430,430,330,150,0],X:[-1.45,1.55],Y:.9,FS:.4,GRIP:.94,STEER:.5,lf:0,
  BP:[[2.7,-.25,.9],[2.7,-.25,-.9],[-2.7,-.25,.9],[-2.7,-.25,-.9],[.6,1.2,.8],[.6,1.2,-.8],[-.7,1.2,.8],[-.7,1.2,-.8],[0,-.62,0]]}];
 function setVeh(i){const v=VEH[i];S.veh=i;M=v.M;Ix=v.Ix;Iy=v.Iy;Iz=v.Iz;R=v.R;Lr=v.Lr;FD=v.FD;GR=v.GR;LOW=v.LOW;TY=v.TY;BP=v.BP;FS=v.FS;GRIP=v.GRIP;K=M*24.2;Cd=M*2.74;
  WL[0].lp=[v.X[0],-.15,-v.Y];WL[1].lp=[v.X[0],-.15,v.Y];WL[2].lp=[v.X[1],-.15,-v.Y];WL[3].lp=[v.X[1],-.15,v.Y];if(!v.lf)S.lk[1]=0}
@@ -68,9 +68,9 @@ function step(dt){
   const m=A(c.p,A(sc(F,lp[0]),A(sc(U,lp[1]),sc(Rt,lp[2]))));
   const mud=mudAt(m[0],m[2]),n=nrmAt(m[0],m[2]),gy=hgt(m[0],m[2])-(mud>.05?mud*.1+wl.dig:0),un=D(U,n);
   let Fn=0,comp=0,L=Lr;
-  if(un>.2){L=(D(B(m,[m[0],gy,m[2]]),n)-R)/un;comp=Lr-L}
+  if(un>.45){L=(D(B(m,[m[0],gy,m[2]]),n)-R)/un;comp=Lr-L}
   const cp=B(B(m,sc(U,L)),sc(n,R)),rp=B(cp,c.p),vc=A(c.v,X(c.w,rp));
-  if(comp>0)Fn=cl(K*comp-Cd*D(vc,n)+(comp>.5?K*8*(comp-.5):0),0,90000);
+  if(comp>0)Fn=cl(K*cl(comp,0,.7)-Cd*D(vc,n)+(comp>.5?K*8*(Math.min(comp,.7)-.5):0),0,M*G*.9);
   wl.comp=cl(comp,0,.8);wl.cp=cp;wl.mm=mud;wl.on=Fn>0;
   const dl=front?c.steer:0,Fw=A(sc(F,Math.cos(dl)),sc(Rt,Math.sin(dl))),t=Nn(B(Fw,sc(n,D(Fw,n)))),s=X(t,n),vt=D(vc,t),vs=D(vc,s);
   const mu=(.85-.68*mud)*(1-.3*Math.min(1,wl.dig/.3))*GRIP,I=Iw+(en.lock&&dv[i]?Ie*ratio*ratio/nd:0);
@@ -88,11 +88,12 @@ function step(dt){
   const f=A(A(sc(n,Fn),sc(t,Ft-rr)),sc(s,Fs));Fv=A(Fv,f);Tv=A(Tv,X(rp,f));
   wl.dig=Fn>0&&mud>.05?cl(wl.dig+dt*(mud*Math.min(Math.abs(wl.sv),6)*.02-.02-.04*Math.abs(vt)),0,.3):Math.max(0,wl.dig-dt*.3);
  }
- let roof=0;
- BP.forEach((p,k)=>{const q=A(c.p,A(sc(F,p[0]),A(sc(U,p[1]),sc(Rt,p[2]))));const pen=hgt(q[0],q[2])-q[1];if(pen<=0)return;
-  const n=nrmAt(q[0],q[2]),rp=B(q,c.p),vq=A(c.v,X(c.w,rp)),vn=D(vq,n),Fk=Math.max(0,1.6e5*pen-4000*vn),vtn=B(vq,sc(n,vn)),
+ let roof=0,touch=0;
+ BP.forEach((p,k)=>{const q=A(c.p,A(sc(F,p[0]),A(sc(U,p[1]),sc(Rt,p[2]))));const pen=hgt(q[0],q[2])-q[1];if(pen<=0)return;touch=1;
+  const n=nrmAt(q[0],q[2]),rp=B(q,c.p),vq=A(c.v,X(c.w,rp)),vn=D(vq,n),Fk=Math.min(M*G*3,Math.max(0,1.6e5*Math.min(pen,.4)-4000*vn)),vtn=B(vq,sc(n,vn)),
    fr=sc(vtn,-Math.min(800,Fk*.6/(Math.hypot(...vtn)+1e-3))),f=A(sc(n,Fk),fr);Fv=A(Fv,f);Tv=A(Tv,X(rp,f));if(k>3&&k<8&&pen>.05)roof=1});
- c.flip=roof?c.flip+dt:0;
+ if(touch)Tv=A(Tv,sc(c.w,-1500));
+ c.flip=(roof||c.U[1]<.3)?c.flip+dt:0;
  c.v=A(c.v,sc(Fv,dt/M));
  const Tb=[D(Tv,F)/Ix,D(Tv,U)/Iy,D(Tv,Rt)/Iz];
  c.w=A(c.w,sc(A(sc(F,Tb[0]),A(sc(U,Tb[1]),sc(Rt,Tb[2]))),dt));

@@ -17,3 +17,6 @@ Off-road 3D na BR-230 com dois carros (Troller T4 e L200 Triton) (Marabá → L�
 ## Carros (botão "Carro" ou tecla B)
 - **Troller T4**: curta e leve, 3 travas (centro, diant., tras.), tração 50/50 em 4H.
 - **L200 Triton**: mais longa e pesada, mais torque em baixa, sem trava dianteira (tem trava central e traseira), tração 40/60 em 4H, pneus um pouco menos agressivos.
+
+## Som
+Motor sintetizado em tempo real (pulso de combustão por cilindro: 5 cil. no Troller, 4 cil. na L200), marcha lenta irregular, "batida" de diesel, turbina e barulho de terra/lama quando a roda patina. Botão "Som" liga/desliga. O som só inicia depois do primeiro toque.

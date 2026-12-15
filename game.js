@@ -1,5 +1,6 @@
 'use strict';
-const $=id=>$.c[id]||($.c[id]=document.getElementById(id));$.c={};
+const DUM={classList:{toggle(){},add(){},remove(){}},style:{},addEventListener(){},getBoundingClientRect:()=>({left:0,top:0,width:1,height:1}),setPointerCapture(){},offsetHeight:1,textContent:''};
+const $=id=>$.c[id]||($.c[id]=document.getElementById(id)||{...DUM,classList:DUM.classList});$.c={};
 if(typeof THREE==='undefined'){document.body.innerHTML='<p style="padding:20px">Não foi possível carregar o three.js. Conecte-se à internet na primeira abertura.</p>'}
 const rend=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 const hc=$('hud'),hx=hc.getContext('2d'),shc=$('sh'),sx=shc.getContext('2d');
@@ -107,15 +108,39 @@ function start(){en.on=1;en.lock=0;en.w=Math.max(en.w,100);aud()}
 function ui(){$('b4').textContent=['2H','4H','4L'][S.tc];$('b4').classList.toggle('on',S.tc>0);
  $('bc').classList.toggle('on',!!S.lk[0]);$('bf').classList.toggle('on',!!S.lk[1]);$('bf').style.opacity=VEH[S.veh].lf?1:.4;$('bm').textContent=VEH[S.veh].n;$('br').classList.toggle('on',!!S.lk[2]);$('ba').classList.toggle('on',!!S.auto);$('be').classList.toggle('on',!en.on)}
 $('b4').onclick=cycleTC;$('bc').onclick=()=>lock(0);$('bf').onclick=()=>lock(1);$('br').onclick=()=>lock(2);
-$('ba').onclick=()=>{S.auto^=1;ui()};$('be').onclick=start;$('bv').onclick=()=>{camMode^=1};$('bm').onclick=()=>pickCar((S.veh+1)%VEH.length);$('bx').onclick=()=>{respawn();ui()};
+$('ba').onclick=()=>{S.auto^=1;ui()};$('be').onclick=start;$('bv').onclick=()=>{camMode^=1};$('bm').onclick=()=>pickCar((S.veh+1)%VEH.length);$('bs').onclick=()=>{muted^=1;$('bs').classList.toggle('on',!muted);$('bs').textContent=muted?'Som: off':'Som: on';aud()};$('bx').onclick=()=>{respawn();ui()};
 addEventListener('keydown',e=>{if(e.repeat)return;KEY[e.code]=1;aud();const c=e.code;
  if(/^Digit[1-5]$/.test(c))kbGear(+c[5]);else if(c=='KeyR')kbGear(-1);else if(c=='KeyN'||c=='Digit0')kbGear(0);
  else if(c=='KeyT')cycleTC();else if(c=='KeyC')lock(0);else if(c=='KeyF')lock(1);else if(c=='KeyV')lock(2);else if(c=='KeyK')camMode^=1;else if(c=='KeyB')pickCar((S.veh+1)%VEH.length);
  else if(c=='KeyQ'){S.auto^=1;ui()}else if(c=='KeyE')start();else if(c=='KeyX'){respawn();ui()}
  if(c.startsWith('Arrow')||c=='Space')e.preventDefault()});
 addEventListener('keyup',e=>KEY[e.code]=0);document.addEventListener('contextmenu',e=>e.preventDefault());
-function aud(){if(au)return;try{const A_=new(window.AudioContext||webkitAudioContext)(),o=A_.createOscillator(),f=A_.createBiquadFilter(),g=A_.createGain();
- o.type='sawtooth';f.type='lowpass';f.frequency.value=450;o.connect(f);f.connect(g);g.connect(A_.destination);g.gain.value=0;o.start();au={o,g}}catch(e){}}
+// ---------- Som do motor (síntese: pulsos de combustão + estrondo + turbo + terra) ----------
+let muted=0;
+function aud(){if(au){if(au.A.state!=='running')au.A.resume();return}
+ try{const A_=new(window.AudioContext||webkitAudioContext)(),mk=(t,f)=>{const o=A_.createOscillator();if(t)o.type=t;if(f)o.frequency.value=f;return o},gn=v=>{const g=A_.createGain();g.gain.value=v;return g};
+  const out=gn(.6),cmp=A_.createDynamicsCompressor();out.connect(cmp);cmp.connect(A_.destination);
+  const sh=A_.createWaveShaper(),cv=new Float32Array(512);for(let i=0;i<512;i++){const x=i/256-1;cv[i]=Math.tanh(x*3)}sh.curve=cv;sh.oversample='2x';
+  const lp=A_.createBiquadFilter();lp.type='lowpass';lp.Q.value=1.4;const vol=gn(0),lump=gn(1);sh.connect(lp);lp.connect(lump);lump.connect(vol);vol.connect(out);
+  const re=new Float32Array(24),im=new Float32Array(24);for(let n=1;n<24;n++)im[n]=Math.pow(1/n,.7)*(n%2?1:.85);const wave=A_.createPeriodicWave(re,im);
+  const o1=mk(),o2=mk(),sub=mk('triangle');o1.setPeriodicWave(wave);o2.setPeriodicWave(wave);
+  [[o1,.5],[o2,.4],[sub,.7]].forEach(([o,v])=>{const g=gn(v);o.connect(g);g.connect(sh);o.start()});
+  const nb=A_.createBuffer(1,A_.sampleRate*2,A_.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const nz=(type,f,q)=>{const s_=A_.createBufferSource();s_.buffer=nb;s_.loop=true;const b=A_.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=gn(0);s_.connect(b);b.connect(g);s_.start();return{b,g}};
+  const kn=nz('bandpass',800,.9);kn.g.connect(lp);          // "batida" do diesel
+  const dr=nz('bandpass',500,.6);dr.g.connect(out);          // terra/lama e pedra
+  const lfo=mk('sine',15),lg=gn(0);lfo.connect(lg);lg.connect(lump.gain);lfo.start();   // marcha lenta "irregular"
+  const tb=mk('sine',3000),tg=gn(0);tb.connect(tg);tg.connect(out);tb.start();          // turbina
+  au={A:A_,o1,o2,sub,lp,vol,lfo,lg,kn,dr,tb,tg,out}}catch(e){}}
+function audUpd(){if(!au)return;const A_=au.A,t=A_.currentTime,rpm=Math.max(0,S.rpm),on=en.on&&!muted,ld=S.gas,cy=VEH[S.veh].cyl,f=Math.max(6,rpm/60*cy),set=(p,v,k)=>p.setTargetAtTime(v,t,k||.05);
+ set(au.o1.frequency,f);set(au.o2.frequency,f*1.006);set(au.sub.frequency,f/2);
+ set(au.lp.frequency,260+ld*1100+rpm*.3);
+ set(au.vol.gain,on?.32+.4*ld+rpm/12000:0,.08);
+ set(au.lfo.frequency,Math.max(3,rpm/60));set(au.lg.gain,on?.3*(1-cl((rpm-800)/2200,0,1)):0);
+ set(au.kn.g.gain,on?.04+.14*ld*(1-cl(rpm/6000,0,1)):0);set(au.kn.b.frequency,600+rpm*.35);
+ set(au.tb.frequency,2500+ld*rpm*.9);set(au.tg.gain,on?.012*ld*cl((rpm-1400)/2000,0,1):0);
+ let sp=0;WL.forEach(w=>{if(w.on)sp=Math.max(sp,Math.abs(w.sv))});const mud=Math.max(...WL.map(w=>w.mm));
+ set(au.dr.g.gain,muted?0:cl(sp/9,0,1)*(.1+.1*mud),.08);set(au.dr.b.frequency,mud>.1?350:900)}
 // ---------- HUD ----------
 const rr=(x,y,w,h,r)=>{hx.beginPath();hx.roundRect(x,y,w,h,r);hx.fill()};
 function hud(){const c=car,sp=D(c.v,c.F)*3.6,rpm=en.w*9.549;hx.clearRect(0,0,W_,H_);hx.textAlign='left';
@@ -157,7 +182,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.033,(t-last)/1
  else{const e=A(c.p,A(sc(c.F,.2),A(sc(c.U,.75),sc(c.Rt,-.35))));cam.position.set(...e);cam.up.set(...c.U);cam.fov=72;cam.lookAt(e[0]+c.F[0]*10,e[1]+c.F[1]*10,e[2]+c.F[2]*10)}
  cam.updateProjectionMatrix();sky.position.copy(cam.position);
  parts(dt);rend.render(scene,cam);hud();drawSh();
- if(au){au.o.frequency.value=Math.max(8,S.rpm/60*2.2);au.g.gain.value=en.on?.04+.06*S.gas:0}
+ audUpd();
  $('be').classList.toggle('on',!en.on);$('ba').classList.toggle('on',!!S.auto)}
 respawn();ui();requestAnimationFrame(frame);
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)addEventListener('load',()=>(()=>{const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window._rl){window._rl=1;location.reload()}});return navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})})().catch(()=>{}));
