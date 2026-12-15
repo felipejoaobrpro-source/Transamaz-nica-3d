@@ -85,7 +85,7 @@ function drawSh(){const w=300;sx.clearRect(0,0,w,w);sx.fillStyle='#000b';sx.begi
  const[a,b]=P(kx,ky);sx.fillStyle=!canShift()&&Math.abs(ky)>.2&&Math.abs(ky)<.6?'#d33':'#e8a317';sx.beginPath();sx.arc(a,b,36,0,7);sx.fill();
  sx.fillStyle='#000';sx.font='700 34px system-ui';sx.fillText(S.gear==0?'N':S.gear<0?'R':S.gear,a,b+12)}
 // ---------- Controles ----------
-const K={},pad={g:0,b:0,c:0,l:0,r:0};
+const KEY={},pad={g:0,b:0,c:0,l:0,r:0};
 function pedal(id,k,mod){const el=$(id);const set=e=>{pad[k]=mod?1-.85*cl((e.clientY-el.getBoundingClientRect().top)/el.offsetHeight,0,1):1;el.classList.add('d')};
  el.onpointerdown=e=>{aud();el.setPointerCapture(e.pointerId);set(e)};el.onpointermove=e=>{if(pad[k]&&mod)set(e)};
  el.onpointerup=el.onpointercancel=()=>{pad[k]=0;el.classList.remove('d')}}
@@ -97,12 +97,12 @@ function ui(){$('b4').textContent=['2H','4H','4L'][S.tc];$('b4').classList.toggl
  $('bc').classList.toggle('on',!!S.lk[0]);$('bf').classList.toggle('on',!!S.lk[1]);$('br').classList.toggle('on',!!S.lk[2]);$('ba').classList.toggle('on',!!S.auto);$('be').classList.toggle('on',!en.on)}
 $('b4').onclick=cycleTC;$('bc').onclick=()=>lock(0);$('bf').onclick=()=>lock(1);$('br').onclick=()=>lock(2);
 $('ba').onclick=()=>{S.auto^=1;ui()};$('be').onclick=start;$('bv').onclick=()=>{camMode^=1};$('bx').onclick=()=>{respawn();ui()};
-addEventListener('keydown',e=>{if(e.repeat)return;K[e.code]=1;aud();const c=e.code;
+addEventListener('keydown',e=>{if(e.repeat)return;KEY[e.code]=1;aud();const c=e.code;
  if(/^Digit[1-5]$/.test(c))kbGear(+c[5]);else if(c=='KeyR')kbGear(-1);else if(c=='KeyN'||c=='Digit0')kbGear(0);
  else if(c=='KeyT')cycleTC();else if(c=='KeyC')lock(0);else if(c=='KeyF')lock(1);else if(c=='KeyV')lock(2);else if(c=='KeyK')camMode^=1;
  else if(c=='KeyQ'){S.auto^=1;ui()}else if(c=='KeyE')start();else if(c=='KeyX'){respawn();ui()}
  if(c.startsWith('Arrow')||c=='Space')e.preventDefault()});
-addEventListener('keyup',e=>K[e.code]=0);document.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keyup',e=>KEY[e.code]=0);document.addEventListener('contextmenu',e=>e.preventDefault());
 function aud(){if(au)return;try{const A_=new(window.AudioContext||webkitAudioContext)(),o=A_.createOscillator(),f=A_.createBiquadFilter(),g=A_.createGain();
  o.type='sawtooth';f.type='lowpass';f.frequency.value=450;o.connect(f);f.connect(g);g.connect(A_.destination);g.gain.value=0;o.start();au={o,g}}catch(e){}}
 // ---------- HUD ----------
@@ -126,8 +126,8 @@ function hud(){const c=car,sp=D(c.v,c.F)*3.6,rpm=en.w*9.549;hx.clearRect(0,0,W_,
 // ---------- Loop ----------
 let last=0,acc=0,camP=new THREE.Vector3(),camOK=0;const v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.033,(t-last)/1000||0);last=t;const c=car;
- const tg_=(K.ArrowUp||K.KeyW)?1:pad.g,tb=(K.ArrowDown||K.KeyS||pad.b)?1:0,tcl=(K.ShiftLeft||K.ShiftRight||K.Space||K.KeyZ||pad.c)?1:0;
- const st=((K.ArrowRight||K.KeyD||pad.r)?1:0)-((K.ArrowLeft||K.KeyA||pad.l)?1:0),spd=Math.abs(D(c.v,c.F));
+ const tg_=(KEY.ArrowUp||KEY.KeyW)?1:pad.g,tb=(KEY.ArrowDown||KEY.KeyS||pad.b)?1:0,tcl=(KEY.ShiftLeft||KEY.ShiftRight||KEY.Space||KEY.KeyZ||pad.c)?1:0;
+ const st=((KEY.ArrowRight||KEY.KeyD||pad.r)?1:0)-((KEY.ArrowLeft||KEY.KeyA||pad.l)?1:0),spd=Math.abs(D(c.v,c.F));
  S.gas+=(tg_-S.gas)*Math.min(1,dt*(tg_>S.gas?6:10));S.brk+=(tb-S.brk)*Math.min(1,dt*12);S.clp+=(tcl-S.clp)*Math.min(1,dt*(tcl?14:4));
  c.steer+=(st*.55/(1+spd/7)-c.steer)*Math.min(1,dt*6);
  acc+=dt;while(acc>=1/240){step(1/240);acc-=1/240}
